@@ -494,10 +494,6 @@ class PPOActor:
         advantages = torch.stack(advantages_reversed[::-1], dim=1)
         data["returns"] = advantages + values
 
-        # # Optionally perform advantage normalization.
-        # if self.adv_norm is not None:
-        #     advantages = self.adv_norm(advantages, loss_mask)
-
         # Apply Focal Advantage Scaling
         if self.config.enable_focal_advantage_scaling:
             # Store rewards for focal computation
@@ -536,6 +532,10 @@ class PPOActor:
                     advantages,
                 )
         
+        # SOPO discounts by turn before normalization. CAPO weights by class afterward.
+        if self.adv_norm is not None:
+            advantages = self.adv_norm(advantages, loss_mask)
+
         # Apply weight to advantages for positive samples
         # Positive samples are identified by 'is_positive_sample' tensor field in data dict
         # This field should be a 1D tensor of shape [batch_size] with 1 for positive samples, 0 for negative
@@ -574,11 +574,6 @@ class PPOActor:
                 logger.warning(
                     "positive_adv_weight is set but 'is_positive_sample' field not found in data dict, skipping positive sample weighting"
                 )
-        # Optionally perform advantage normalization.
-        if self.adv_norm is not None:
-            advantages = self.adv_norm(advantages, loss_mask)
-        # Class-Aware Advantage reshape
-        
 
         # Store data in the dict.
         data["advantages"] = advantages

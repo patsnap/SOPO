@@ -97,9 +97,9 @@ class RewardCalculator(object):
             details["all_metrics"] = all_metrics_list
             details["f1_overall_list"] = f1_overall_list
             # FOR SOPO
-            # final_score = sum(f1_overall_list) / len(f1_overall_list)
+            final_score = sum(f1_overall_list) / len(f1_overall_list)
             # FOR CRITIQUE GRPO
-            final_score = f1_overall_list[-1]
+            # final_score = f1_overall_list[-1]
             # only_last是rollout中才开启
             if not only_last:
                 result["stats"]['f1_first_turn'] = f1_overall_list[0]
