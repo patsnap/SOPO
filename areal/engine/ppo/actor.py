@@ -190,6 +190,11 @@ class PPOActor:
         self.kl_estimator = KLEstimator(config.kl_estimator)
 
         self.adv_norm = Normalization(config.adv_norm) if config.adv_norm else None
+        self.advantage_scaling_order = config.advantage_scaling_order
+        if self.advantage_scaling_order not in (None, "norm_then_scale", "scale_then_norm"):
+            raise ValueError(
+                "advantage_scaling_order must be 'norm_then_scale', 'scale_then_norm', or null"
+            )
         self.reward_norm = (
             Normalization(config.reward_norm) if config.reward_norm else None
         )
@@ -500,6 +505,9 @@ class PPOActor:
             data["rewards_for_computation"] = rewards
             advantages = self.focal_advantage_scaling(advantages, loss_mask, data)
 
+        if self.adv_norm is not None and self.advantage_scaling_order == "norm_then_scale":
+            advantages = self.adv_norm(advantages, loss_mask)
+
         # Apply turns-based advantage scaling (only if enabled in config)
         # Scaling coefficient: 1.0 at min_turns, decreasing by penalty_per_turn for each additional turn
         turns = data.get("turns", None)
@@ -532,8 +540,8 @@ class PPOActor:
                     advantages,
                 )
         
-        # SOPO discounts by turn before normalization. CAPO weights by class afterward.
-        if self.adv_norm is not None:
+        # Older configs normalize between the turn discount and the class weight.
+        if self.adv_norm is not None and self.advantage_scaling_order is None:
             advantages = self.adv_norm(advantages, loss_mask)
 
         # Apply weight to advantages for positive samples
@@ -574,6 +582,9 @@ class PPOActor:
                 logger.warning(
                     "positive_adv_weight is set but 'is_positive_sample' field not found in data dict, skipping positive sample weighting"
                 )
+
+        if self.adv_norm is not None and self.advantage_scaling_order == "scale_then_norm":
+            advantages = self.adv_norm(advantages, loss_mask)
 
         # Store data in the dict.
         data["advantages"] = advantages

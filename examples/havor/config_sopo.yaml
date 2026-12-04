@@ -94,6 +94,7 @@ actor:
   # Uncomment both thresholds to reproduce the filter used in the original SOPO run.
   # seq_is_ratio_max: 1.1
   # seq_is_ratio_min: 0.97
+  advantage_scaling_order: scale_then_norm
   enable_turns_advantage_scaling: true
   turns_advantage_penalty: 0.2
   turns_advantage_min_turns: 1

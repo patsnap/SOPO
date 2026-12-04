@@ -72,6 +72,7 @@ actor:
   #   mean_level: group
   #   std_level: group
   #   group_size: ${n_trajs}
+  advantage_scaling_order: norm_then_scale
   positive_adv_weight: 0.5
   eps_clip: 0.4
   temperature: ${gconfig.temperature}

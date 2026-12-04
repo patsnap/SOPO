@@ -551,6 +551,14 @@ class PPOActorConfig(TrainEngineConfig):
     adv_norm: NormConfig | None = field(
         default=None, metadata={"help": "Normalization configuration for advantages."}
     )
+    advantage_scaling_order: str | None = field(
+        default=None,
+        metadata={
+            "help": "Order of turn and class scaling relative to advantage normalization. "
+            "If omitted, turn scaling precedes normalization and class weighting follows it.",
+            "choices": ["norm_then_scale", "scale_then_norm", None],
+        },
+    )
     positive_adv_weight: float | None = field(
         default=None,
         metadata={
