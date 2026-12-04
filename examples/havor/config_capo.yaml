@@ -60,8 +60,9 @@ actor:
     warmup_steps_proportion: 0.01
   group_size: ${n_trajs}
   adv_norm:
-    mean_level: batch
-    std_level: batch
+    mean_level: group
+    std_level: group
+    group_size: ${n_trajs}
   # reward_cosine_sparse_config:
   #   enabled: true
   #   reshape_level: group  # or "group" for group-level reshape
